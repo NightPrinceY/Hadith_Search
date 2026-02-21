@@ -3,7 +3,7 @@ title: Hadith Search
 emoji: 🏢
 colorFrom: indigo
 colorTo: gray
-sdk: static
+sdk: docker
 pinned: false
 license: mit
 ---
