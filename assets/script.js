@@ -40,8 +40,18 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             if (!response.ok) {
-                const errData = await response.json();
-                throw new Error(errData.detail || 'حدث خطأ أثناء الاتصال بالخادم');
+                const contentType = response.headers.get("content-type");
+                if (contentType && contentType.includes("application/json")) {
+                    const errData = await response.json();
+                    throw new Error(errData.detail || 'حدث خطأ أثناء الاتصال بالخادم');
+                } else {
+                    const text = await response.text();
+                    console.error("Non-JSON Server Error:", text);
+                    if (response.status === 504 || response.status === 503) {
+                        throw new Error("تأخر الخادم في الاستجابة (جاري تهيئة مساحة HuggingFace). يرجى المحاولة مرة أخرى.");
+                    }
+                    throw new Error(`خطأ في الخادم (الكود ${response.status}) - يرجى الانتظار والمحاولة لاحقاً.`);
+                }
             }
 
             const data = await response.json();
